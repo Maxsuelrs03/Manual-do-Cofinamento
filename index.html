@@ -10,42 +10,28 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800;900&family=Poppins:wght@500;800&display=swap" rel="stylesheet"/>
-<!-- Meta Pixel Code -->
-<script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '1597184742455488');
-fbq('track', 'PageView');
-</script>
-<!-- End Meta Pixel Code -->
-<!-- Deu ROI: código de rastreio do Dashboard "Manual do Confinamento" (não apagar nem trocar) -->
+<!-- Deu ROI: código de rastreio do Dashboard "Manual do Confinamento" (não apagar nem trocar).
+     Ele mesmo carrega o pixel da Meta 1597184742455488 e manda os eventos com ID para não duplicar com a API de Conversões.
+     Não colar outro código do pixel da Meta aqui: com dois, a Deu ROI desliga os eventos do navegador. -->
 <script async src="https://deuroi.com.br/utm/px7cp3unbaqza6txg4rn9au2.js"></script>
   <script type="module" crossorigin src="/assets/index-v2.js"></script>
   <link rel="stylesheet" crossorigin href="/assets/index-BprerGqW.css">
 </head>
 <body>
-<!-- Meta Pixel (noscript): fica no body porque <img> não é aceito no <head> -->
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=1597184742455488&ev=PageView&noscript=1"
-/></noscript>
 <div id="root"></div>
 <script>
-// Preserve a origem da visita apenas no checkout deste produto.
+// Preserve a origem da visita apenas no checkout deste produto e marque o valor do botão.
 (() => {
   const source = new URLSearchParams(location.search);
   const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content',
                 'utm_term', 'utm_id', 'fbclid', 'drid'].filter(k => source.get(k));
-  if (!keys.length) return;
   const root = document.getElementById('root');
   const checkout = 'https://payfast.greenn.com.br/212845';
   function updateLinks() {
     for (const link of root.querySelectorAll('a[href^="' + checkout + '"]')) {
+      // Valor do InitiateCheckout que a Deu ROI manda para a Meta no clique.
+      if (link.getAttribute('data-px-value') !== '47') link.setAttribute('data-px-value', '47');
+      if (!keys.length) continue;
       const url = new URL(link.href);
       if (url.origin + url.pathname !== checkout) continue;
       for (const key of keys) {
