@@ -31,5 +31,30 @@ fbq('track', 'PageView');
 <noscript><img height="1" width="1" style="display:none"
 src="https://www.facebook.com/tr?id=1597184742455488&ev=PageView&noscript=1"
 /></noscript>
-<div id="root"></div></body>
+<div id="root"></div>
+<script>
+// Preserve a origem da visita apenas no checkout deste produto.
+(() => {
+  const source = new URLSearchParams(location.search);
+  const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content',
+                'utm_term', 'utm_id', 'fbclid', 'drid'].filter(k => source.get(k));
+  if (!keys.length) return;
+  const root = document.getElementById('root');
+  const checkout = 'https://payfast.greenn.com.br/cvypb5k';
+  function updateLinks() {
+    for (const link of root.querySelectorAll('a[href^="' + checkout + '"]')) {
+      const url = new URL(link.href);
+      if (url.origin + url.pathname !== checkout) continue;
+      for (const key of keys) {
+        if (!url.searchParams.has(key)) url.searchParams.set(key, source.get(key));
+      }
+      if (url.href !== link.href) link.href = url.href;
+    }
+  }
+  // O aplicativo cria os botões depois de carregar.
+  new MutationObserver(updateLinks).observe(root, {childList: true, subtree: true});
+  updateLinks();
+})();
+</script>
+</body>
 </html>
