@@ -7,3 +7,4 @@ Arquivos prontos (estáticos) do site manualdoconfinamento.online.
 - Botão de compra: link da oferta na Greenn com o tema "Manual do Confinamento" e os 3 order bumps.
   As UTMs, fbclid, src e sck da página seguem para o checkout.
 - Não remover a meta `facebook-domain-verification` do `index.html` (verificação do domínio na Meta).
+- Não remover a linha da Deu ROI (`deuroi.com.br/utm/...js`) do `<head>`: é o rastreio principal das vendas.
