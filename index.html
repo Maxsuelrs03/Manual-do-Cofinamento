@@ -9,18 +9,33 @@
 <meta name="robots" content="noindex,nofollow"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800;900&family=Poppins:wght@500;800&display=swap" rel="stylesheet"/>
-<!-- Deu ROI: código de rastreio do Dashboard "Manual do Confinamento" (não apagar nem trocar).
-     Ele mesmo carrega o pixel da Meta 1597184742455488 e manda os eventos com ID para não duplicar com a API de Conversões.
-     Não colar outro código do pixel da Meta aqui: com dois, a Deu ROI desliga os eventos do navegador. -->
-<script async src="https://deuroi.com.br/utm/px7cp3unbaqza6txg4rn9au2.js"></script>
+<!-- Fontes sem travar a página: o texto aparece na hora e a fonte entra quando chegar. -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800;900&family=Poppins:wght@500;800&display=swap"/>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800;900&family=Poppins:wght@500;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
+<noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800;900&family=Poppins:wght@500;800&display=swap" rel="stylesheet"/></noscript>
+<!-- Pixel da Meta (oficial e gratuito). Não colar outro código do pixel nesta página: duplica os eventos.
+     A compra é registrada pela Greenn (pixel configurado no produto). -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1597184742455488');
+fbq('track', 'PageView');
+fbq('track', 'ViewContent', {content_name: 'Manual Visual do Confinamento', value: 47, currency: 'BRL'});
+</script>
   <script type="module" crossorigin src="/assets/index-v2.js"></script>
   <link rel="stylesheet" crossorigin href="/assets/index-BprerGqW.css">
 </head>
 <body>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1597184742455488&ev=PageView&noscript=1"/></noscript>
 <div id="root"></div>
 <script>
-// Preserve a origem da visita apenas no checkout deste produto e marque o valor do botão.
+// Preserve a origem da visita no checkout da Greenn e avise o Meta quando a pessoa clicar em comprar.
 (() => {
   const source = new URLSearchParams(location.search);
   const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content',
@@ -29,8 +44,6 @@
   const checkout = 'https://payfast.greenn.com.br/212845';
   function updateLinks() {
     for (const link of root.querySelectorAll('a[href^="' + checkout + '"]')) {
-      // Valor do InitiateCheckout que a Deu ROI manda para a Meta no clique.
-      if (link.getAttribute('data-px-value') !== '47') link.setAttribute('data-px-value', '47');
       if (!keys.length) continue;
       const url = new URL(link.href);
       if (url.origin + url.pathname !== checkout) continue;
@@ -40,6 +53,14 @@
       if (url.href !== link.href) link.href = url.href;
     }
   }
+  // InitiateCheckout uma vez por visita, no primeiro clique num botão de compra.
+  let sent = false;
+  root.addEventListener('click', (ev) => {
+    const a = ev.target.closest && ev.target.closest('a[href^="' + checkout + '"]');
+    if (!a || sent || !window.fbq) return;
+    sent = true;
+    fbq('track', 'InitiateCheckout', {value: 47, currency: 'BRL', content_name: 'Manual Visual do Confinamento'});
+  }, true);
   // O aplicativo cria os botões depois de carregar.
   new MutationObserver(updateLinks).observe(root, {childList: true, subtree: true});
   updateLinks();
